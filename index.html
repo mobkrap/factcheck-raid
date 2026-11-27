@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>팩트체크 레이드</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#e9edf3;color:#16181d;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+button{font:inherit}.app{max-width:560px;min-height:100vh;margin:auto;background:#fff}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e5e7eb;position:sticky;top:0;background:#fff;z-index:5}
+.logo{font-weight:950}.points{font-weight:900;color:#5865f2}.screen{padding:22px 18px 38px}
+.hero{padding:26px 20px;border-radius:24px;background:linear-gradient(135deg,#eef0ff,#f9eef4);margin:6px 0 22px}
+.heroIcon{font-size:58px}.hero h1{font-size:31px;line-height:1.15;margin:10px 0}.muted{color:#666b75;line-height:1.6}
+.btn{width:100%;border:0;border-radius:14px;padding:15px 16px;background:#17191e;color:#fff;font-weight:850;margin-top:10px}
+.btn.secondary{background:#eef0f4;color:#17191e}.btn.green{background:#168a55}.btn.red{background:#d9344b}
+.progress{height:7px;background:#eceef2;border-radius:20px;overflow:hidden;margin:7px 0 18px}.bar{height:100%;background:#5865f2;transition:.3s}
+.feed{border:1px solid #dfe2e7;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px #0000000c}
+.feedtop{padding:14px 15px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center}.avatar{width:38px;height:38px;border-radius:50%;background:#ececff;display:grid;place-items:center;font-size:21px}
+.source{font-weight:850}.handle{font-size:12px;color:#888}.body{padding:17px}.breaking{display:inline-block;background:#ffe9ed;color:#cf2845;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:900}
+.body h2{font-size:22px;line-height:1.35;margin:11px 0}.body p{color:#4f545e;line-height:1.65}.media{height:150px;border-radius:14px;background:linear-gradient(135deg,#dfe3ff,#f8dfe9);display:grid;place-items:center;font-size:56px;margin:13px 0}.meta{font-size:12px;color:#92969e}
+.timer{display:flex;align-items:center;justify-content:space-between;margin:15px 0 8px;font-weight:850}.timer b{font-size:22px;color:#d9344b}
+.clues{margin-top:18px}.clue{width:100%;text-align:left;border:1px solid #e0e3e8;border-radius:13px;background:#fff;padding:13px;margin:8px 0}.clue.locked{opacity:.55}.clue b{display:block}.clue span{display:block;color:#686d76;font-size:13px;margin-top:4px;line-height:1.5}
+.answerGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.answerGrid .btn{margin:0}
+.feedback{margin-top:17px;padding:17px;border-radius:18px;line-height:1.65}.ok{background:#eaf8f1}.bad{background:#fff0f1}
+.badge{display:inline-block;border-radius:999px;background:#17191e;color:#fff;padding:5px 9px;font-size:11px;font-weight:850}
+.stat{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee}.rank{font-size:22px;font-weight:950;margin:13px 0}
+.small{font-size:12px;color:#888}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">🕵️ 팩트체크 레이드</div><div class="points" id="points">0 P</div></header>
+<main id="main"></main>
+</div>
+<script>
+const cases=[
+{emoji:"🍡",source:"오늘의 급식 속보",handle:"@breaking_school",title:"“하루 탕후루 3개, 공부 효율 300% 상승”",text:"전문가들은 당분이 집중력을 폭발적으로 높인다고 밝혔습니다. 학생 100명을 조사한 결과, 탕후루를 먹은 학생의 공부 효율이 평균 300% 증가했습니다.",answer:false,
+clues:[["출처","‘전문가’가 누구인지 소속과 이름이 없습니다."],["통계","조사 기관·방법·원자료가 공개되지 않았습니다."],["문장","‘폭발적으로’, ‘300%’처럼 자극적인 표현이 사용됐습니다."]],why:"구체적인 숫자가 있어도 출처와 조사 방법을 확인할 수 없다면 신뢰하기 어렵습니다."},
+{emoji:"📱",source:"10대 라이프 연구소",handle:"@teen_life_lab",title:"“청소년 10명 중 8명, 자기 전 스마트폰 사용”",text:"청소년의 스마트폰 사용 습관을 조사한 결과를 공개했습니다. 조사 대상, 기간, 방법과 원자료 확인 경로가 함께 제시되어 있습니다.",answer:true,
+clues:[["출처","조사 기관과 보고서 확인 경로가 있습니다."],["수치","표본과 조사 방법을 함께 확인할 수 있습니다."],["교차검증","다른 자료와 비교해 결과를 검증할 수 있습니다."]],why:"좋은 정보는 ‘그럴듯한 말’에 그치지 않고 출처와 근거를 확인할 수 있습니다. 다만 실제 뉴스라면 원자료를 직접 확인해야 합니다."},
+{emoji:"🧑‍🚀",source:"공부꿀팁TV",handle:"@study_honey",title:"“NASA가 인정한 시험 전날 비밀 자세”",text:"NASA 연구진이 집중력을 높이는 비밀 자세를 공개했습니다. 이 자세를 10분만 유지하면 3시간 공부한 것과 같은 효과가 있다고 합니다.",answer:false,
+clues:[["기관명","유명 기관 이름이 있다고 해서 연구가 실제라는 뜻은 아닙니다."],["원문","NASA 공식 발표나 논문에서 실제 근거를 확인해야 합니다."],["효과","‘10분 = 3시간’이라는 주장을 뒷받침하는 자료가 없습니다."]],why:"유명 기관의 이름으로 신뢰감을 만드는 방식입니다. 기관명보다 실제 원문과 연구 근거를 확인하세요."},
+{emoji:"🌫️",source:"우리동네 환경알림",handle:"@local_air",title:"“오늘 오전 9시, 학교 주변 미세먼지 수치 공개”",text:"공개된 측정소 자료를 바탕으로 학교 주변 미세먼지 정보를 정리했습니다. 측정 시간과 측정소를 함께 표시했습니다.",answer:true,
+clues:[["시간","환경 정보는 측정 시점에 따라 달라질 수 있습니다."],["측정소","어느 측정소의 값인지 확인할 수 있습니다."],["범위","특정 측정소의 값과 학교 전체의 상태는 같은 의미가 아닙니다."]],why:"언제·어디서·어떻게 측정했는지 확인할 수 있는 정보는 검증하기 쉽습니다."},
+{emoji:"✨",source:"학생들 사이에서 화제",handle:"@mystery_feed",title:"“이 사진을 저장하면 시험 성적이 오른다?”",text:"이 사진을 배경화면으로 설정한 학생들의 평균 성적이 42점 올랐다는 제보가 쏟아지고 있습니다. 댓글에는 ‘진짜 효과 봤다’는 반응이 이어집니다.",answer:false,
+clues:[["댓글","개인 경험과 댓글은 전체 학생의 성적 변화를 증명하지 않습니다."],["비교","언제와 언제의 성적을 비교했는지 확인해야 합니다."],["인과관계","다른 공부 방법이나 환경 변화가 있었는지도 봐야 합니다."]],why:"‘이걸 했더니 좋아졌다’는 경험만으로 원인과 결과를 단정할 수 없습니다."},
+{emoji:"📰",source:"학교 커뮤니티 속보",handle:"@school_now",title:"“속보: 내일부터 모든 학교 매점에서 에너지드링크 판매 금지?”",text:"게시물에는 ‘교육부가 방금 발표했다’고 적혀 있지만, 발표 날짜와 원문 링크는 보이지 않습니다. 댓글은 빠르게 퍼지고 있습니다.",answer:false,
+clues:[["날짜","정확히 언제 발표된 정책인지 확인해야 합니다."],["원문","공식 기관의 원문 링크가 있는지 확인해야 합니다."],["확산","많이 공유됐다는 사실은 내용의 진위를 증명하지 않습니다."]],why:"정책·제도처럼 중요한 내용은 공식 기관의 최신 원문을 확인해야 합니다. 공유 수가 많아도 사실이라는 보장은 없습니다."}
+];
+
+let idx=0,score=0,solved=0,usedClues=0,time=25,timer=null,locked=false;
+const main=document.getElementById("main"), points=document.getElementById("points");
+function home(){
+main.innerHTML=`<section class="screen"><div class="hero"><div class="heroIcon">📰🔍</div><h1>팩트체크 레이드</h1><p class="muted">밈처럼 보이는 뉴스부터 그럴듯한 가짜 뉴스까지.<br><b>출처 · 근거 · 맥락</b>을 찾아 진실을 밝혀내세요.</p></div>
+<h3>MISSION</h3><p class="muted">뉴스를 읽고 수상한 단서를 찾아낸 뒤 진짜인지 가짜인지 판정합니다. 단서를 많이 확인할수록 판단에 도움이 됩니다.</p>
+<button class="btn" onclick="start()">게임 시작</button><p class="small">※ 모든 뉴스는 교육용 가상 사례입니다.</p></section>`;
+}
+function start(){idx=0;score=0;solved=0;usedClues=0;points.textContent="0 P";showCase();}
+function showCase(){
+clearInterval(timer); locked=false; time=25; const q=cases[idx];
+main.innerHTML=`<section class="screen"><div class="small">MISSION ${idx+1} / ${cases.length}</div><div class="progress"><div class="bar" style="width:${idx/cases.length*100}%"></div></div>
+<article class="feed"><div class="feedtop"><div class="avatar">${q.emoji}</div><div><div class="source">${q.source}</div><div class="handle">${q.handle}</div></div></div>
+<div class="body"><span class="breaking">🚨 속보</span><h2>${q.title}</h2><div class="media">${q.emoji}</div><p>${q.text}</p><div class="meta">좋아요 12,384 · 댓글 2,891 · 1시간 전</div></div></article>
+<div class="timer">남은 시간 <b id="time">25초</b></div>
+<div class="clues"><h3>🔎 단서 조사</h3>${q.clues.map((c,n)=>`<button class="clue ${n>0?'locked':''}" id="clue${n}" onclick="clue(${n})"><b>${n+1}. ${n===0?'출처 단서':'단서 잠금 해제'}</b><span>${n===0?c[1]:'앞 단서를 확인하면 열립니다.'}</span></button>`).join("")}</div>
+<div class="answerGrid"><button class="btn green" onclick="judge(true)">🟢 진짜</button><button class="btn red" onclick="judge(false)">🔴 가짜</button></div><div id="feedback"></div></section>`;
+timer=setInterval(()=>{time--;const el=document.getElementById("time");if(el)el.textContent=time+"초";if(time<=0){clearInterval(timer);judge(null)}},1000);
+}
+function clue(n){
+if(locked)return;if(n>0){const prev=document.getElementById("clue"+(n-1));if(prev.dataset.open!=="1")return alert("앞 단서를 먼저 확인하세요.");}
+const q=cases[idx],el=document.getElementById("clue"+n);el.dataset.open="1";el.classList.remove("locked");el.innerHTML=`<b>${n+1}. ${q.clues[n][0]}</b><span>${q.clues[n][1]}</span>`;usedClues++;
+if(n+1<q.clues.length){const next=document.getElementById("clue"+(n+1));next.classList.remove("locked");next.innerHTML=`<b>${n+2}. 단서 열기</b><span>이 단서를 조사해 보세요.</span>`;}
+}
+function judge(choice){
+if(locked)return;locked=true;clearInterval(timer);const q=cases[idx],correct=choice===q.answer;
+let delta=correct?120:choice===null?0:-50; delta+=Math.max(0,(time-15)*2); if(usedClues>0)delta-=usedClues*5; score=Math.max(0,score+delta);if(correct)solved++;points.textContent=score+" P";
+const label=choice===null?"⏰ 시간 초과!":correct?"🎉 판별 성공!":"😵 낚였다!";
+document.getElementById("feedback").innerHTML=`<div class="feedback ${correct?'ok':'bad'}"><span class="badge">${delta>=0?'+':''}${delta} P</span><h3>${label}</h3><p>${q.why}</p><button class="btn" onclick="next()">${idx===cases.length-1?"결과 보기":"다음 미션 →"}</button></div>`;
+}
+function next(){idx++;usedClues=0;if(idx>=cases.length)result();else showCase();}
+function result(){
+const rank=score>=650?"🧠 팩트체크 마스터":score>=450?"🔎 미디어 탐정":score>=250?"👀 뉴스 관찰자":"📱 뉴스 새싹";
+main.innerHTML=`<section class="screen"><div class="hero"><div class="heroIcon">🏆</div><h1>레이드 클리어!</h1><div class="rank">${rank}</div><p class="muted">뉴스를 볼 때 ‘그럴듯하다’보다<br><b>‘근거가 있는가?’</b>를 먼저 확인해보세요.</p></div>
+<div class="stat"><span>최종 점수</span><b>${score} P</b></div><div class="stat"><span>정답</span><b>${solved} / ${cases.length}</b></div><div class="stat"><span>핵심 체크</span><b>출처 · 근거 · 맥락</b></div>
+<h3>📌 오늘의 팩트체크 공식</h3><p class="muted"><b>① 누가 말했지?</b> 출처 확인<br><b>② 무슨 근거지?</b> 원자료·통계 확인<br><b>③ 맥락이 맞나?</b> 날짜·범위·조건 확인</p>
+<button class="btn" onclick="start()">다시 도전</button><button class="btn secondary" onclick="home()">처음으로</button></section>`;
+}
+home();
+</script>
+</body>
+</html>
